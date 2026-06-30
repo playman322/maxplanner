@@ -1,0 +1,20 @@
+<section class="week">
+  <h1 class="week__title">{{ 'week.title' | translate }}</h1>
+
+  <div class="week__grid">
+    @for (day of days; track day) {
+      <div class="week__day">
+        <h2 class="week__day-title">{{ 'weekdays.' + day | translate }}</h2>
+        <div class="week__tasks">
+          @for (task of templatesByDay()[day]; track task.id) {
+            <div class="week__task" [class.week__task--optional]="task.isOptional">
+              <span class="week__task-time">{{ task.time }}</span>
+              <span class="week__task-icon">{{ categoryMeta[task.category].icon }}</span>
+              <span class="week__task-title">{{ task.title }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

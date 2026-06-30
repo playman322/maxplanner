@@ -1,0 +1,39 @@
+<section class="today">
+  <header class="today__header">
+    <h1 class="today__title">{{ todayLabel() }}</h1>
+    <div class="today__progress">
+      <span class="today__progress-text">
+        {{ progress().done }} / {{ progress().total }}
+      </span>
+      <div class="today__progress-bar">
+        <div
+          class="today__progress-fill"
+          [style.width.%]="progress().total > 0 ? (progress().done / progress().total) * 100 : 0"
+        ></div>
+      </div>
+    </div>
+  </header>
+
+  @if (allMandatoryDone()) {
+    <div class="today__congrats">
+      {{ 'today.allDone' | translate }}
+    </div>
+  }
+
+  <div class="today__list">
+    @for (task of tasks(); track task.template.id) {
+      <app-task-card
+        [task]="task"
+        (complete)="onComplete(task)"
+        (skip)="onSkip(task)"
+        (undo)="onUndo(task)"
+      />
+    } @empty {
+      <p class="today__empty">{{ 'today.empty' | translate }}</p>
+    }
+  </div>
+
+  <div class="today__add-task">
+    <app-add-task />
+  </div>
+</section>

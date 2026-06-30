@@ -1,0 +1,11 @@
+<div class="lang-switcher">
+  @for (lang of langs; track lang) {
+    <button
+      class="lang-switcher__btn"
+      [class.lang-switcher__btn--active]="lang === currentLang()"
+      (click)="switchTo(lang)"
+    >
+      {{ lang.toUpperCase() }}
+    </button>
+  }
+</div>

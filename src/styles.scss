@@ -1,0 +1,48 @@
+:root {
+  --cat-color-learning: #6366f1;
+  --cat-color-work: #64748b;
+  --cat-color-gym: #ef4444;
+  --cat-color-book: #8b5cf6;
+  --cat-color-walk: #10b981;
+  --cat-color-gaming: #f59e0b;
+  --cat-color-rest: #06b6d4;
+  --cat-color-planning: #ec4899;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a1a2e;
+  background-color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}

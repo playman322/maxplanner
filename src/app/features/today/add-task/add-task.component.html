@@ -1,0 +1,111 @@
+<button class="add-trigger" (click)="open()">
+  {{ 'addTask.trigger' | translate }}
+</button>
+
+@if (isOpen()) {
+  <div class="overlay" (click)="close()"></div>
+
+  <div class="sheet" role="dialog">
+    <div class="sheet__handle"></div>
+
+    <div class="sheet__header">
+      <h2 class="sheet__title">{{ 'addTask.title' | translate }}</h2>
+      <button class="sheet__close" (click)="close()">✕</button>
+    </div>
+
+    <form class="sheet__form" [formGroup]="form" (ngSubmit)="submit()">
+
+      <!-- Title -->
+      <div class="field">
+        <label class="field__label">{{ 'addTask.titleLabel' | translate }}</label>
+        <input
+          class="field__input"
+          [class.field__input--error]="form.controls.title.invalid && form.controls.title.touched"
+          type="text"
+          formControlName="title"
+          [placeholder]="'addTask.titlePlaceholder' | translate"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Weekday -->
+      <div class="field">
+        <label class="field__label">{{ 'addTask.weekdayLabel' | translate }}</label>
+        <div class="day-picker">
+          @for (day of weekdays; track day) {
+            <button
+              type="button"
+              class="day-picker__btn"
+              [class.day-picker__btn--active]="form.controls.weekday.value === day"
+              (click)="setWeekday(day)"
+            >
+              {{ 'weekdaysShort.' + day | translate }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Time -->
+      <div class="field field--row">
+        <div class="field__group">
+          <label class="field__label">{{ 'addTask.timeLabel' | translate }}</label>
+          <input class="field__input field__input--sm" type="time" formControlName="time" />
+        </div>
+        <div class="field__group">
+          <label class="field__label">{{ 'addTask.durationLabel' | translate }}</label>
+          <input class="field__input field__input--sm" type="number" formControlName="durationMinutes" min="5" max="480" />
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="field">
+        <label class="field__label">{{ 'addTask.categoryLabel' | translate }}</label>
+        <div class="cat-grid">
+          @for (cat of categories; track cat) {
+            <button
+              type="button"
+              class="cat-btn"
+              [class.cat-btn--active]="form.controls.category.value === cat"
+              [style.--cat-color]="categoryMeta[cat].color"
+              (click)="setCategory(cat)"
+            >
+              <span class="cat-btn__icon">{{ categoryMeta[cat].icon }}</span>
+              <span class="cat-btn__label">{{ 'categories.' + cat | translate }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="field">
+        <label class="field__label">{{ 'addTask.descLabel' | translate }}</label>
+        <textarea
+          class="field__input field__textarea"
+          formControlName="description"
+          [placeholder]="'addTask.descPlaceholder' | translate"
+          rows="2"
+        ></textarea>
+      </div>
+
+      <!-- Optional toggle -->
+      <label class="toggle">
+        <input class="toggle__input" type="checkbox" formControlName="isOptional" />
+        <span class="toggle__track">
+          <span class="toggle__thumb"></span>
+        </span>
+        <span class="toggle__label">{{ 'addTask.optionalLabel' | translate }}</span>
+      </label>
+
+      <!-- Actions -->
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--cancel" (click)="close()">
+          {{ 'addTask.cancel' | translate }}
+        </button>
+        <button type="submit" class="btn btn--save">
+          {{ 'addTask.save' | translate }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+}

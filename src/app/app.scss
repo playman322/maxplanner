@@ -1,0 +1,23 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.app-header__logo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #6366f1;
+  letter-spacing: -0.3px;
+}
+
+.app-shell {
+  padding-bottom: 72px;
+  min-height: calc(100dvh - 48px);
+}

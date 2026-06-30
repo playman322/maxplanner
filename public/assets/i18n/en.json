@@ -1,0 +1,65 @@
+{
+  "nav": {
+    "today": "Today",
+    "week": "Week",
+    "stats": "Stats"
+  },
+  "today": {
+    "allDone": "All mandatory tasks done. Rest easy!",
+    "optional": "optional",
+    "empty": "No tasks for today. Add your first one!"
+  },
+  "week": {
+    "title": "Weekly Template"
+  },
+  "stats": {
+    "title": "Weekly Stats",
+    "learning": "Learning blocks",
+    "book": "Book",
+    "gym": "Workouts",
+    "mandatory": "Mandatory tasks done"
+  },
+  "weekdays": {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday"
+  },
+  "weekdaysShort": {
+    "0": "Su",
+    "1": "Mo",
+    "2": "Tu",
+    "3": "We",
+    "4": "Th",
+    "5": "Fr",
+    "6": "Sa"
+  },
+  "categories": {
+    "learning": "Learning",
+    "work": "Work",
+    "gym": "Gym",
+    "book": "Book",
+    "walk": "Walk",
+    "gaming": "Gaming",
+    "rest": "Rest",
+    "planning": "Planning"
+  },
+  "addTask": {
+    "trigger": "+ Add task",
+    "title": "New task",
+    "save": "Save",
+    "cancel": "Cancel",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Task title",
+    "descLabel": "Description",
+    "descPlaceholder": "Description (optional)",
+    "weekdayLabel": "Day of week",
+    "timeLabel": "Time",
+    "categoryLabel": "Category",
+    "durationLabel": "Duration (min)",
+    "optionalLabel": "Optional task"
+  }
+}
