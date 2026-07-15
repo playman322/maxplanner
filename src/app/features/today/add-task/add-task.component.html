@@ -1,10 +1,10 @@
-@if (showTrigger()) {
+@if ($showTrigger()) {
   <button class="add-trigger" (click)="open()">
     {{ 'addTask.trigger' | translate }}
   </button>
 }
 
-@if (isOpen()) {
+@if ($isOpen()) {
   <div class="overlay" (click)="close()"></div>
 
   <div class="sheet" role="dialog">
@@ -12,7 +12,7 @@
 
     <div class="sheet__header">
       <h2 class="sheet__title">
-        {{ (taskToEdit() ? 'addTask.editTitle' : 'addTask.title') | translate }}
+        {{ ($taskToEdit() ? 'addTask.editTitle' : 'addTask.title') | translate }}
       </h2>
       <button class="sheet__close" (click)="close()">✕</button>
     </div>
@@ -102,7 +102,7 @@
 
       <!-- Actions -->
       <div class="sheet__actions">
-        @if (taskToEdit()) {
+        @if ($taskToEdit()) {
           <button type="button" class="btn btn--delete" (click)="deleteTask()">
             {{ 'addTask.delete' | translate }}
           </button>

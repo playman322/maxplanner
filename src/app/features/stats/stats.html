@@ -4,25 +4,25 @@
   <div class="stats__grid">
     <div class="stats__card">
       <span class="stats__icon">📚</span>
-      <span class="stats__value">{{ stats().learningDone }}</span>
+      <span class="stats__value">{{ $stats().learningDone }}</span>
       <span class="stats__label">{{ 'stats.learning' | translate }}</span>
     </div>
 
     <div class="stats__card">
       <span class="stats__icon">📖</span>
-      <span class="stats__value">{{ stats().bookDone }}</span>
+      <span class="stats__value">{{ $stats().bookDone }}</span>
       <span class="stats__label">{{ 'stats.book' | translate }}</span>
     </div>
 
     <div class="stats__card">
       <span class="stats__icon">🏋️</span>
-      <span class="stats__value">{{ stats().gymDone }}</span>
+      <span class="stats__value">{{ $stats().gymDone }}</span>
       <span class="stats__label">{{ 'stats.gym' | translate }}</span>
     </div>
 
     <div class="stats__card stats__card--wide">
       <span class="stats__icon">📊</span>
-      <span class="stats__value">{{ stats().mandatoryPercent }}%</span>
+      <span class="stats__value">{{ $stats().mandatoryPercent }}%</span>
       <span class="stats__label">{{ 'stats.mandatory' | translate }}</span>
     </div>
   </div>

@@ -15,16 +15,16 @@ export class WeekComponent {
   private taskService = inject(TaskService);
 
   readonly days: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
-  readonly templatesByDay = computed(() => this.taskService.getTemplatesByDay());
+  readonly $templatesByDay = computed(() => this.taskService.getTemplatesByDay());
   readonly categoryMeta = CATEGORY_META;
 
-  readonly selectedDay = signal<Weekday | null>(null);
+  readonly $selectedDay = signal<Weekday | null>(null);
 
   openDay(day: Weekday): void {
-    this.selectedDay.set(day);
+    this.$selectedDay.set(day);
   }
 
   closeDay(): void {
-    this.selectedDay.set(null);
+    this.$selectedDay.set(null);
   }
 }

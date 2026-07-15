@@ -14,17 +14,17 @@ import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 export class TaskCardComponent {
   private taskService = inject(TaskService);
 
-  task = input.required<DayTask>();
+  readonly $task = input.required<DayTask>();
   complete = output<void>();
   skip = output<void>();
   undo = output<void>();
 
   categoryIcon(): string {
-    return CATEGORY_META[this.task().template.category].icon;
+    return CATEGORY_META[this.$task().template.category].icon;
   }
 
   categoryKey(): string {
-    return `categories.${this.task().template.category}`;
+    return `categories.${this.$task().template.category}`;
   }
 
   /**
@@ -34,7 +34,7 @@ export class TaskCardComponent {
   private _noteDraft: string | null = null;
 
   get currentNoteText(): string {
-    return this.task().note?.text ?? '';
+    return this.$task().note?.text ?? '';
   }
 
   onNoteInput(value: string): void {
@@ -43,7 +43,7 @@ export class TaskCardComponent {
 
   onNoteBlur(): void {
     if (this._noteDraft !== null) {
-      this.taskService.saveNote(this.task().template.id, this._noteDraft);
+      this.taskService.saveNote(this.$task().template.id, this._noteDraft);
       this._noteDraft = null;
     }
   }

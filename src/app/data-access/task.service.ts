@@ -26,25 +26,22 @@ export interface DayTask {
 export class TaskService {
   private storage = inject(STORAGE_ADAPTER);
 
-  private _templates = signal<TaskTemplate[]>(this.storage.getTemplates());
-  private _completions = signal<CompletionRecord[]>(this.storage.getCompletions());
-  private _notes = signal<TaskNote[]>(this.storage.getNotes());
-  private _today = signal(todayString());
+  readonly $templates = signal<TaskTemplate[]>(this.storage.getTemplates());
+  private $completions = signal<CompletionRecord[]>(this.storage.getCompletions());
+  private $notes = signal<TaskNote[]>(this.storage.getNotes());
+  readonly $today = signal(todayString());
 
-  readonly templates = this._templates.asReadonly();
-  readonly today = this._today.asReadonly();
-
-  readonly todayTasks = computed(() => {
-    const weekday = getWeekday(new Date(this._today()));
-    return this.getTasksForDay(this._today(), weekday);
+  readonly $todayTasks = computed(() => {
+    const weekday = getWeekday(new Date(this.$today()));
+    return this.getTasksForDay(this.$today(), weekday);
   });
 
-  readonly weekStats = computed(() => {
-    const { start, end } = getWeekRange(new Date(this._today()));
-    const completions = this._completions().filter(
+  readonly $weekStats = computed(() => {
+    const { start, end } = getWeekRange(new Date(this.$today()));
+    const completions = this.$completions().filter(
       (c) => c.date >= start && c.date <= end && c.status === 'done',
     );
-    const templates = this._templates();
+    const templates = this.$templates();
 
     const count = (category: string) =>
       completions.filter((c) => {
@@ -72,47 +69,47 @@ export class TaskService {
   // ─── Templates ────────────────────────────────────────
 
   addTemplate(data: Omit<TaskTemplate, 'id' | 'sortOrder'>): void {
-    const existing = this._templates().filter((t) => t.weekday === data.weekday);
+    const existing = this.$templates().filter((t) => t.weekday === data.weekday);
     const maxOrder = existing.reduce((max, t) => Math.max(max, t.sortOrder), 0);
     const template: TaskTemplate = { ...data, id: generateId(), sortOrder: maxOrder + 1 };
-    const updated = [...this._templates(), template];
+    const updated = [...this.$templates(), template];
     this.storage.saveTemplates(updated);
-    this._templates.set(updated);
+    this.$templates.set(updated);
   }
 
   updateTemplate(updated: TaskTemplate): void {
-    const all = this._templates().map((t) => (t.id === updated.id ? updated : t));
+    const all = this.$templates().map((t) => (t.id === updated.id ? updated : t));
     this.storage.saveTemplates(all);
-    this._templates.set(all);
+    this.$templates.set(all);
   }
 
   removeTemplate(id: string): void {
-    const updated = this._templates().filter((t) => t.id !== id);
+    const updated = this.$templates().filter((t) => t.id !== id);
     this.storage.saveTemplates(updated);
-    this._templates.set(updated);
+    this.$templates.set(updated);
   }
 
   // ─── Completions ──────────────────────────────────────
 
   completeTask(templateTaskId: string, status: CompletionStatus): void {
-    const date = this._today();
-    const existing = this._completions().find(
+    const date = this.$today();
+    const existing = this.$completions().find(
       (c) => c.templateTaskId === templateTaskId && c.date === date,
     );
     const record: CompletionRecord = existing
       ? { ...existing, status, completedAt: new Date().toISOString() }
       : { id: generateId(), templateTaskId, date, status, completedAt: new Date().toISOString() };
     this.storage.saveCompletion(record);
-    this._completions.set(this.storage.getCompletions());
+    this.$completions.set(this.storage.getCompletions());
   }
 
   undoCompletion(templateTaskId: string): void {
-    const existing = this._completions().find(
-      (c) => c.templateTaskId === templateTaskId && c.date === this._today(),
+    const existing = this.$completions().find(
+      (c) => c.templateTaskId === templateTaskId && c.date === this.$today(),
     );
     if (existing) {
       this.storage.removeCompletion(existing.id);
-      this._completions.set(this.storage.getCompletions());
+      this.$completions.set(this.storage.getCompletions());
     }
   }
 
@@ -123,11 +120,11 @@ export class TaskService {
    * Если text пустой — удаляет заметку.
    */
   saveNote(templateTaskId: string, text: string): void {
-    const date = this._today();
+    const date = this.$today();
     if (text.trim() === '') {
       this.storage.removeNote(templateTaskId, date);
     } else {
-      const existing = this._notes().find(
+      const existing = this.$notes().find(
         (n) => n.templateTaskId === templateTaskId && n.date === date,
       );
       const note: TaskNote = {
@@ -139,15 +136,15 @@ export class TaskService {
       };
       this.storage.upsertNote(note);
     }
-    this._notes.set(this.storage.getNotes());
+    this.$notes.set(this.storage.getNotes());
   }
 
   // ─── Queries ──────────────────────────────────────────
 
   getTasksForDay(date: string, weekday: Weekday): DayTask[] {
-    const dayCompletions = this._completions().filter((c) => c.date === date);
-    const dayNotes = this._notes().filter((n) => n.date === date);
-    return this._templates()
+    const dayCompletions = this.$completions().filter((c) => c.date === date);
+    const dayNotes = this.$notes().filter((n) => n.date === date);
+    return this.$templates()
       .filter((t) => t.weekday === weekday)
       .sort((a, b) => compareTime(a.time, b.time) || a.sortOrder - b.sortOrder)
       .map((template) => {
@@ -162,7 +159,7 @@ export class TaskService {
       Weekday,
       TaskTemplate[]
     >;
-    for (const t of this._templates()) {
+    for (const t of this.$templates()) {
       result[t.weekday].push(t);
     }
     for (const day of Object.keys(result) as unknown as Weekday[]) {
@@ -172,6 +169,6 @@ export class TaskService {
   }
 
   refreshToday(): void {
-    this._today.set(todayString());
+    this.$today.set(todayString());
   }
 }

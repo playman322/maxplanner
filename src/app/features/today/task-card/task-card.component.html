@@ -1,20 +1,20 @@
 <div
   class="card"
-  [class.card--done]="task().status === 'done'"
-  [class.card--skipped]="task().status === 'skipped'"
-  [class.card--optional]="task().template.isOptional"
+  [class.card--done]="$task().status === 'done'"
+  [class.card--skipped]="$task().status === 'skipped'"
+  [class.card--optional]="$task().template.isOptional"
 >
-  <div class="card__accent" [style.background]="'var(--cat-color-' + task().template.category + ')'"></div>
+  <div class="card__accent" [style.background]="'var(--cat-color-' + $task().template.category + ')'"></div>
 
   <div class="card__body">
     <div class="card__top">
-      <span class="card__time">{{ task().template.time }}</span>
+      <span class="card__time">{{ $task().template.time }}</span>
       <span class="card__category">{{ categoryIcon() }} {{ categoryKey() | translate }}</span>
     </div>
 
-    <div class="card__title">{{ task().template.title }}</div>
+    <div class="card__title">{{ $task().template.title }}</div>
 
-    @if (task().template.isOptional) {
+    @if ($task().template.isOptional) {
       <span class="card__optional">{{ 'today.optional' | translate }}</span>
     }
 
@@ -29,7 +29,7 @@
   </div>
 
   <div class="card__actions">
-    @if (task().status === 'pending') {
+    @if ($task().status === 'pending') {
       <button class="btn btn--done" (click)="complete.emit()">✓</button>
       <button class="btn btn--skip" (click)="skip.emit()">✕</button>
     } @else {

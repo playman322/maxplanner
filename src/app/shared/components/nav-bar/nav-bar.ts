@@ -11,6 +11,6 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   styleUrl: './nav-bar.scss',
 })
 export class NavBarComponent {
-  private ts = inject(TranslationService);
-  readonly lang = this.ts.lang;
+  private translationService = inject(TranslationService);
+  readonly $lang = this.translationService.$lang;
 }

@@ -7,9 +7,9 @@ import { TranslationService } from './translation.service';
   pure: false,
 })
 export class TranslatePipe implements PipeTransform {
-  private translateService = inject(TranslationService);
+  private translationService = inject(TranslationService);
 
   transform(key: string, params?: Record<string, string | number>): string {
-    return this.translateService.translate(key, params);
+    return this.translationService.translate(key, params);
   }
 }

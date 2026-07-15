@@ -10,10 +10,10 @@ export const langGuard: CanActivateFn = async (route) => {
   const lang = route.paramMap.get('lang') as Lang;
 
   if (!SUPPORTED_LANGS.includes(lang)) {
-    return router.createUrlTree([translationService.lang(), 'today']);
+    return router.createUrlTree([translationService.$lang(), 'today']);
   }
 
-  if (lang !== translationService.lang() || !translationService.loaded()) {
+  if (lang !== translationService.$lang() || !translationService.$loaded()) {
     await translationService.load(lang);
   }
 

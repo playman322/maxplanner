@@ -16,23 +16,23 @@ const STORAGE_KEY = 'mp_lang';
 export class TranslationService {
   private http = inject(HttpClient);
 
-  readonly lang = signal<Lang>(this.resolveInitialLang());
-  readonly loaded = signal(false);
+  readonly $lang = signal<Lang>(this.resolveInitialLang());
+  readonly $loaded = signal(false);
 
-  private translations = signal<TranslationMap>({});
+  private $translations = signal<TranslationMap>({});
 
   async load(lang: Lang): Promise<void> {
     const nested = await firstValueFrom(
       this.http.get<NestedTranslations>(`/assets/i18n/${lang}.json`),
     );
-    this.translations.set(flattenTranslations(nested));
-    this.lang.set(lang);
-    this.loaded.set(true);
+    this.$translations.set(flattenTranslations(nested));
+    this.$lang.set(lang);
+    this.$loaded.set(true);
     localStorage.setItem(STORAGE_KEY, lang);
   }
 
   translate(key: string, params?: Record<string, string | number>): string {
-    const value = this.translations()[key];
+    const value = this.$translations()[key];
     if (value === null || value === undefined) return key;
     if (!params) return value;
 

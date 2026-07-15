@@ -17,15 +17,15 @@ export class AddTaskComponent {
   private taskService = inject(TaskService);
 
   /** Показывать ли кнопку-триггер. false — когда открывают программно из родителя */
-  readonly showTrigger = input(true);
+  readonly $showTrigger = input(true);
   /** День недели по умолчанию при создании */
-  readonly defaultWeekday = input<Weekday | null>(null);
+  readonly $defaultWeekday = input<Weekday | null>(null);
   /** Если передан — форма переходит в режим редактирования */
-  readonly taskToEdit = input<TaskTemplate | null>(null);
+  readonly $taskToEdit = input<TaskTemplate | null>(null);
   /** Событие после сохранения или удаления */
   readonly saved = output<void>();
 
-  readonly isOpen = signal(false);
+  readonly $isOpen = signal(false);
 
   readonly categories: Category[] = [
     'learning', 'work', 'gym', 'book', 'walk', 'gaming', 'rest', 'planning',
@@ -44,7 +44,7 @@ export class AddTaskComponent {
   });
 
   open(): void {
-    const task = this.taskToEdit();
+    const task = this.$taskToEdit();
     if (task) {
       this.form.reset({
         title: task.title,
@@ -59,18 +59,18 @@ export class AddTaskComponent {
       this.form.reset({
         title: '',
         description: '',
-        weekday: this.defaultWeekday() ?? getWeekday(new Date()),
+        weekday: this.$defaultWeekday() ?? getWeekday(new Date()),
         time: '09:00',
         category: 'work',
         durationMinutes: 60,
         isOptional: false,
       });
     }
-    this.isOpen.set(true);
+    this.$isOpen.set(true);
   }
 
   close(): void {
-    this.isOpen.set(false);
+    this.$isOpen.set(false);
   }
 
   submit(): void {
@@ -78,7 +78,7 @@ export class AddTaskComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const task = this.taskToEdit();
+    const task = this.$taskToEdit();
     if (task) {
       this.taskService.updateTemplate({ ...task, ...this.form.getRawValue() });
     } else {
@@ -89,7 +89,7 @@ export class AddTaskComponent {
   }
 
   deleteTask(): void {
-    const task = this.taskToEdit();
+    const task = this.$taskToEdit();
     if (!task) return;
     this.taskService.removeTemplate(task.id);
     this.saved.emit();

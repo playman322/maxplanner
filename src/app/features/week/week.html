@@ -6,10 +6,10 @@
       <div class="week__day" (click)="openDay(day)">
         <h2 class="week__day-title">
           {{ 'weekdays.' + day | translate }}
-          <span class="week__day-count">{{ templatesByDay()[day].length }}</span>
+          <span class="week__day-count">{{ $templatesByDay()[day].length }}</span>
         </h2>
         <div class="week__tasks">
-          @for (task of templatesByDay()[day]; track task.id) {
+          @for (task of $templatesByDay()[day]; track task.id) {
             <div class="week__task" [class.week__task--optional]="task.isOptional">
               <span class="week__task-time">{{ task.time }}</span>
               <span class="week__task-icon">{{ categoryMeta[task.category].icon }}</span>
@@ -24,9 +24,9 @@
   </div>
 </section>
 
-@if (selectedDay() !== null) {
+@if ($selectedDay() !== null) {
   <app-day-detail
-    [day]="selectedDay()"
+    [day]="$selectedDay()"
     (closed)="closeDay()"
   />
 }

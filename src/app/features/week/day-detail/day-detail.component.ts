@@ -15,32 +15,32 @@ import { compareTime } from '../../../shared/utils/date.utils';
 export class DayDetailComponent {
   private taskService = inject(TaskService);
 
-  readonly day = input<Weekday | null>(null);
+  readonly $day = input<Weekday | null>(null);
   readonly closed = output<void>();
 
   readonly categoryMeta = CATEGORY_META;
 
-  private readonly addTaskSheet = viewChild(AddTaskComponent);
+  private readonly $addTaskSheet = viewChild(AddTaskComponent);
 
   /** null = режим добавления, TaskTemplate = режим редактирования */
-  readonly editingTask = signal<TaskTemplate | null>(null);
+  readonly $editingTask = signal<TaskTemplate | null>(null);
 
-  readonly dayTasks = computed(() => {
-    const day = this.day();
+  readonly $dayTasks = computed(() => {
+    const day = this.$day();
     if (day === null) return [];
     return this.taskService
-      .templates()
+      .$templates()
       .filter((t) => t.weekday === day)
       .sort((a, b) => compareTime(a.time, b.time) || a.sortOrder - b.sortOrder);
   });
 
   openAdd(): void {
-    this.editingTask.set(null);
-    this.addTaskSheet()?.open();
+    this.$editingTask.set(null);
+    this.$addTaskSheet()?.open();
   }
 
   openEdit(task: TaskTemplate): void {
-    this.editingTask.set(task);
-    this.addTaskSheet()?.open();
+    this.$editingTask.set(task);
+    this.$addTaskSheet()?.open();
   }
 }

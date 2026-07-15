@@ -11,5 +11,5 @@ import { TranslatePipe } from '../../shared/i18n/translate.pipe';
 })
 export class StatsComponent {
   private taskService = inject(TaskService);
-  readonly stats = this.taskService.weekStats;
+  readonly $stats = this.taskService.$weekStats;
 }
