@@ -3,6 +3,7 @@ import {
   TaskTemplate,
   CompletionRecord,
   CompletionStatus,
+  TaskNote,
   Weekday,
 } from '../models';
 import { STORAGE_ADAPTER } from './storage.provider';
@@ -17,6 +18,7 @@ import {
 export interface DayTask {
   template: TaskTemplate;
   completion: CompletionRecord | null;
+  note: TaskNote | null;
   status: 'pending' | 'done' | 'skipped';
 }
 
@@ -26,6 +28,7 @@ export class TaskService {
 
   private _templates = signal<TaskTemplate[]>(this.storage.getTemplates());
   private _completions = signal<CompletionRecord[]>(this.storage.getCompletions());
+  private _notes = signal<TaskNote[]>(this.storage.getNotes());
   private _today = signal(todayString());
 
   readonly templates = this._templates.asReadonly();
@@ -66,6 +69,8 @@ export class TaskService {
     };
   });
 
+  // ─── Templates ────────────────────────────────────────
+
   addTemplate(data: Omit<TaskTemplate, 'id' | 'sortOrder'>): void {
     const existing = this._templates().filter((t) => t.weekday === data.weekday);
     const maxOrder = existing.reduce((max, t) => Math.max(max, t.sortOrder), 0);
@@ -75,28 +80,28 @@ export class TaskService {
     this._templates.set(updated);
   }
 
+  updateTemplate(updated: TaskTemplate): void {
+    const all = this._templates().map((t) => (t.id === updated.id ? updated : t));
+    this.storage.saveTemplates(all);
+    this._templates.set(all);
+  }
+
   removeTemplate(id: string): void {
     const updated = this._templates().filter((t) => t.id !== id);
     this.storage.saveTemplates(updated);
     this._templates.set(updated);
   }
 
+  // ─── Completions ──────────────────────────────────────
+
   completeTask(templateTaskId: string, status: CompletionStatus): void {
     const date = this._today();
     const existing = this._completions().find(
       (c) => c.templateTaskId === templateTaskId && c.date === date,
     );
-
     const record: CompletionRecord = existing
       ? { ...existing, status, completedAt: new Date().toISOString() }
-      : {
-          id: generateId(),
-          templateTaskId,
-          date,
-          status,
-          completedAt: new Date().toISOString(),
-        };
-
+      : { id: generateId(), templateTaskId, date, status, completedAt: new Date().toISOString() };
     this.storage.saveCompletion(record);
     this._completions.set(this.storage.getCompletions());
   }
@@ -111,15 +116,44 @@ export class TaskService {
     }
   }
 
+  // ─── Notes ────────────────────────────────────────────
+
+  /**
+   * Сохраняет или обновляет заметку.
+   * Если text пустой — удаляет заметку.
+   */
+  saveNote(templateTaskId: string, text: string): void {
+    const date = this._today();
+    if (text.trim() === '') {
+      this.storage.removeNote(templateTaskId, date);
+    } else {
+      const existing = this._notes().find(
+        (n) => n.templateTaskId === templateTaskId && n.date === date,
+      );
+      const note: TaskNote = {
+        id: existing?.id ?? generateId(),
+        templateTaskId,
+        date,
+        text: text.trim(),
+        updatedAt: new Date().toISOString(),
+      };
+      this.storage.upsertNote(note);
+    }
+    this._notes.set(this.storage.getNotes());
+  }
+
+  // ─── Queries ──────────────────────────────────────────
+
   getTasksForDay(date: string, weekday: Weekday): DayTask[] {
     const dayCompletions = this._completions().filter((c) => c.date === date);
+    const dayNotes = this._notes().filter((n) => n.date === date);
     return this._templates()
       .filter((t) => t.weekday === weekday)
       .sort((a, b) => compareTime(a.time, b.time) || a.sortOrder - b.sortOrder)
       .map((template) => {
-        const completion =
-          dayCompletions.find((c) => c.templateTaskId === template.id) ?? null;
-        return { template, completion, status: completion ? completion.status : 'pending' };
+        const completion = dayCompletions.find((c) => c.templateTaskId === template.id) ?? null;
+        const note = dayNotes.find((n) => n.templateTaskId === template.id) ?? null;
+        return { template, completion, note, status: completion ? completion.status : 'pending' };
       });
   }
 

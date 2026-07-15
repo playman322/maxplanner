@@ -67,6 +67,36 @@
   letter-spacing: 0.5px;
 }
 
+.card__note {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #64748b;
+  overflow: hidden;
+  field-sizing: content; // авто-высота без JS
+
+  &::placeholder {
+    color: #cbd5e1;
+    font-style: italic;
+  }
+
+  &:focus {
+    color: #334155;
+
+    &::placeholder {
+      opacity: 0.5;
+    }
+  }
+}
+
 .card__actions {
   display: flex;
   flex-direction: column;

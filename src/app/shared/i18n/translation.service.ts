@@ -1,7 +1,14 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Lang, TranslationMap, SUPPORTED_LANGS, DEFAULT_LANG } from './translation.types';
+import { flattenTranslations } from '../utils/translate.utils';
+import {
+  Lang,
+  TranslationMap,
+  NestedTranslations,
+  SUPPORTED_LANGS,
+  DEFAULT_LANG,
+} from './translation.types';
 
 const STORAGE_KEY = 'mp_lang';
 
@@ -9,36 +16,24 @@ const STORAGE_KEY = 'mp_lang';
 export class TranslationService {
   private http = inject(HttpClient);
 
-  private _lang = signal<Lang>(this.resolveInitialLang());
-  private _translations = signal<TranslationMap>({});
-  private _loaded = signal(false);
+  readonly lang = signal<Lang>(this.resolveInitialLang());
+  readonly loaded = signal(false);
 
-  readonly currentLang = this._lang.asReadonly();
-  readonly loaded = this._loaded.asReadonly();
+  private translations = signal<TranslationMap>({});
 
   async load(lang: Lang): Promise<void> {
-    const translations = await firstValueFrom(
-      this.http.get<TranslationMap>(`/assets/i18n/${lang}.json`),
+    const nested = await firstValueFrom(
+      this.http.get<NestedTranslations>(`/assets/i18n/${lang}.json`),
     );
-    this._translations.set(translations);
-    this._lang.set(lang);
-    this._loaded.set(true);
+    this.translations.set(flattenTranslations(nested));
+    this.lang.set(lang);
+    this.loaded.set(true);
     localStorage.setItem(STORAGE_KEY, lang);
   }
 
-  t(key: string, params?: Record<string, string | number>): string {
-    const keys = key.split('.');
-    let value: unknown = this._translations();
-
-    for (const k of keys) {
-      if (value !== null && typeof value === 'object') {
-        value = (value as Record<string, unknown>)[k];
-      } else {
-        return key;
-      }
-    }
-
-    if (typeof value !== 'string') return key;
+  translate(key: string, params?: Record<string, string | number>): string {
+    const value = this.translations()[key];
+    if (value === null || value === undefined) return key;
     if (!params) return value;
 
     return value.replace(/\{\{(\w+)\}\}/g, (_, p) => String(params[p] ?? ''));

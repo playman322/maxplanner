@@ -7,10 +7,12 @@
   "today": {
     "allDone": "All mandatory tasks done. Rest easy!",
     "optional": "optional",
-    "empty": "No tasks for today. Add your first one!"
+    "empty": "No tasks for today. Add your first one!",
+    "notePlaceholder": "Add a note for today..."
   },
   "week": {
-    "title": "Weekly Template"
+    "title": "Weekly Template",
+    "noTasks": "No tasks"
   },
   "stats": {
     "title": "Weekly Stats",
@@ -60,6 +62,8 @@
     "timeLabel": "Time",
     "categoryLabel": "Category",
     "durationLabel": "Duration (min)",
-    "optionalLabel": "Optional task"
+    "optionalLabel": "Optional task",
+    "editTitle": "Edit task",
+    "delete": "Delete"
   }
 }

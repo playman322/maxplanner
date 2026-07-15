@@ -3,8 +3,11 @@
 
   <div class="week__grid">
     @for (day of days; track day) {
-      <div class="week__day">
-        <h2 class="week__day-title">{{ 'weekdays.' + day | translate }}</h2>
+      <div class="week__day" (click)="openDay(day)">
+        <h2 class="week__day-title">
+          {{ 'weekdays.' + day | translate }}
+          <span class="week__day-count">{{ templatesByDay()[day].length }}</span>
+        </h2>
         <div class="week__tasks">
           @for (task of templatesByDay()[day]; track task.id) {
             <div class="week__task" [class.week__task--optional]="task.isOptional">
@@ -12,9 +15,18 @@
               <span class="week__task-icon">{{ categoryMeta[task.category].icon }}</span>
               <span class="week__task-title">{{ task.title }}</span>
             </div>
+          } @empty {
+            <span class="week__no-tasks">{{ 'week.noTasks' | translate }}</span>
           }
         </div>
       </div>
     }
   </div>
 </section>
+
+@if (selectedDay() !== null) {
+  <app-day-detail
+    [day]="selectedDay()"
+    (closed)="closeDay()"
+  />
+}

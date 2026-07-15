@@ -1,0 +1,38 @@
+<div class="dd-overlay" (click)="closed.emit()"></div>
+
+<div class="dd-sheet" role="dialog">
+  <div class="dd-sheet__handle"></div>
+
+  <div class="dd-sheet__header">
+    <h2 class="dd-sheet__title">{{ 'weekdays.' + day() | translate }}</h2>
+    <button class="dd-sheet__close" (click)="closed.emit()">✕</button>
+  </div>
+
+  <div class="dd-sheet__body">
+    @if (dayTasks().length === 0) {
+      <p class="dd-empty">{{ 'week.noTasks' | translate }}</p>
+    } @else {
+      <ul class="dd-list">
+        @for (task of dayTasks(); track task.id) {
+          <li class="dd-task" [class.dd-task--optional]="task.isOptional">
+            <span class="dd-task__time">{{ task.time }}</span>
+            <span class="dd-task__icon">{{ categoryMeta[task.category].icon }}</span>
+            <span class="dd-task__title">{{ task.title }}</span>
+            <button class="dd-task__btn dd-task__btn--edit" (click)="openEdit(task)">✏️</button>
+          </li>
+        }
+      </ul>
+    }
+
+    <button class="dd-add-btn" (click)="openAdd()">
+      {{ 'addTask.trigger' | translate }}
+    </button>
+  </div>
+</div>
+
+<!-- Переиспользуем AddTaskComponent (триггер скрыт, открывается программно) -->
+<app-add-task
+  [showTrigger]="false"
+  [defaultWeekday]="day()"
+  [taskToEdit]="editingTask()"
+/>

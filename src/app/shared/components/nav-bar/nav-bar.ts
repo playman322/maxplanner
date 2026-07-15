@@ -12,5 +12,5 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 })
 export class NavBarComponent {
   private ts = inject(TranslationService);
-  readonly lang = this.ts.currentLang;
+  readonly lang = this.ts.lang;
 }

@@ -1,8 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, input, output } from '@angular/core';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { TaskService } from '../../../data-access/task.service';
 import { TranslatePipe } from '../../../shared/i18n/translate.pipe';
 import { CATEGORY_META, Category, Weekday } from '../../../models';
+import { TaskTemplate } from '../../../models';
 import { getWeekday } from '../../../shared/utils/date.utils';
 
 @Component({
@@ -14,6 +15,15 @@ import { getWeekday } from '../../../shared/utils/date.utils';
 })
 export class AddTaskComponent {
   private taskService = inject(TaskService);
+
+  /** Показывать ли кнопку-триггер. false — когда открывают программно из родителя */
+  readonly showTrigger = input(true);
+  /** День недели по умолчанию при создании */
+  readonly defaultWeekday = input<Weekday | null>(null);
+  /** Если передан — форма переходит в режим редактирования */
+  readonly taskToEdit = input<TaskTemplate | null>(null);
+  /** Событие после сохранения или удаления */
+  readonly saved = output<void>();
 
   readonly isOpen = signal(false);
 
@@ -34,15 +44,28 @@ export class AddTaskComponent {
   });
 
   open(): void {
-    this.form.reset({
-      title: '',
-      description: '',
-      weekday: getWeekday(new Date()),
-      time: '09:00',
-      category: 'work',
-      durationMinutes: 60,
-      isOptional: false,
-    });
+    const task = this.taskToEdit();
+    if (task) {
+      this.form.reset({
+        title: task.title,
+        description: task.description,
+        weekday: task.weekday,
+        time: task.time,
+        category: task.category,
+        durationMinutes: task.durationMinutes,
+        isOptional: task.isOptional,
+      });
+    } else {
+      this.form.reset({
+        title: '',
+        description: '',
+        weekday: this.defaultWeekday() ?? getWeekday(new Date()),
+        time: '09:00',
+        category: 'work',
+        durationMinutes: 60,
+        isOptional: false,
+      });
+    }
     this.isOpen.set(true);
   }
 
@@ -55,7 +78,21 @@ export class AddTaskComponent {
       this.form.markAllAsTouched();
       return;
     }
-    this.taskService.addTemplate(this.form.getRawValue());
+    const task = this.taskToEdit();
+    if (task) {
+      this.taskService.updateTemplate({ ...task, ...this.form.getRawValue() });
+    } else {
+      this.taskService.addTemplate(this.form.getRawValue());
+    }
+    this.saved.emit();
+    this.close();
+  }
+
+  deleteTask(): void {
+    const task = this.taskToEdit();
+    if (!task) return;
+    this.taskService.removeTemplate(task.id);
+    this.saved.emit();
     this.close();
   }
 

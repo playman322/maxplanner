@@ -16,13 +16,13 @@ import { AddTaskComponent } from './add-task/add-task.component';
 })
 export class TodayComponent {
   private taskService = inject(TaskService);
-  private ts = inject(TranslationService);
+  private translationService = inject(TranslationService);
 
   readonly tasks = this.taskService.todayTasks;
 
   readonly todayLabel = computed(() => {
-    const weekday = getWeekday(new Date(this.taskService.today())) as Weekday;
-    return this.ts.t(`weekdays.${weekday}`);
+    const weekday = getWeekday(new Date(this.taskService.today()));
+    return this.translationService.translate(`weekdays.${weekday}`);
   });
 
   readonly progress = computed(() => {

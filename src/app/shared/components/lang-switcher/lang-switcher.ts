@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslationService } from '../../i18n/translation.service';
-import { Lang, SUPPORTED_LANGS } from '../../i18n/translation.types';
+import { TranslationService, Lang, SUPPORTED_LANGS } from '../../i18n';
 
 @Component({
   selector: 'app-lang-switcher',
@@ -10,10 +9,10 @@ import { Lang, SUPPORTED_LANGS } from '../../i18n/translation.types';
   styleUrl: './lang-switcher.scss',
 })
 export class LangSwitcherComponent {
-  private ts = inject(TranslationService);
+  private translationService = inject(TranslationService);
   private router = inject(Router);
 
-  readonly currentLang = this.ts.currentLang;
+  readonly currentLang = this.translationService.lang;
   readonly langs: Lang[] = SUPPORTED_LANGS;
 
   switchTo(lang: Lang): void {

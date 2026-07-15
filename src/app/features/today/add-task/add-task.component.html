@@ -1,6 +1,8 @@
-<button class="add-trigger" (click)="open()">
-  {{ 'addTask.trigger' | translate }}
-</button>
+@if (showTrigger()) {
+  <button class="add-trigger" (click)="open()">
+    {{ 'addTask.trigger' | translate }}
+  </button>
+}
 
 @if (isOpen()) {
   <div class="overlay" (click)="close()"></div>
@@ -9,7 +11,9 @@
     <div class="sheet__handle"></div>
 
     <div class="sheet__header">
-      <h2 class="sheet__title">{{ 'addTask.title' | translate }}</h2>
+      <h2 class="sheet__title">
+        {{ (taskToEdit() ? 'addTask.editTitle' : 'addTask.title') | translate }}
+      </h2>
       <button class="sheet__close" (click)="close()">✕</button>
     </div>
 
@@ -45,7 +49,7 @@
         </div>
       </div>
 
-      <!-- Time -->
+      <!-- Time + Duration -->
       <div class="field field--row">
         <div class="field__group">
           <label class="field__label">{{ 'addTask.timeLabel' | translate }}</label>
@@ -98,9 +102,15 @@
 
       <!-- Actions -->
       <div class="sheet__actions">
-        <button type="button" class="btn btn--cancel" (click)="close()">
-          {{ 'addTask.cancel' | translate }}
-        </button>
+        @if (taskToEdit()) {
+          <button type="button" class="btn btn--delete" (click)="deleteTask()">
+            {{ 'addTask.delete' | translate }}
+          </button>
+        } @else {
+          <button type="button" class="btn btn--cancel" (click)="close()">
+            {{ 'addTask.cancel' | translate }}
+          </button>
+        }
         <button type="submit" class="btn btn--save">
           {{ 'addTask.save' | translate }}
         </button>

@@ -5,16 +5,29 @@
   [class.card--optional]="task().template.isOptional"
 >
   <div class="card__accent" [style.background]="'var(--cat-color-' + task().template.category + ')'"></div>
+
   <div class="card__body">
     <div class="card__top">
       <span class="card__time">{{ task().template.time }}</span>
       <span class="card__category">{{ categoryIcon() }} {{ categoryKey() | translate }}</span>
     </div>
+
     <div class="card__title">{{ task().template.title }}</div>
+
     @if (task().template.isOptional) {
       <span class="card__optional">{{ 'today.optional' | translate }}</span>
     }
+
+    <textarea
+      class="card__note"
+      rows="1"
+      [value]="currentNoteText"
+      [placeholder]="'today.notePlaceholder' | translate"
+      (input)="onNoteInput($any($event.target).value)"
+      (blur)="onNoteBlur()"
+    ></textarea>
   </div>
+
   <div class="card__actions">
     @if (task().status === 'pending') {
       <button class="btn btn--done" (click)="complete.emit()">✓</button>
